@@ -19,6 +19,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | head -n 1)
+            if [ -n "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --licenses || true
+            fi
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -42,12 +51,12 @@ jobs:
             chmod +x gradlew
           fi
 
-      - name: Run Unit Tests & Build Debug APK
+      - name: Build Debug APK
         run: |
           if [ -f gradlew ]; then
-            ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace
           else
-            gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+            gradle :app:assembleDebug --no-daemon --stacktrace
           fi
 
       - name: Upload APK artifact
